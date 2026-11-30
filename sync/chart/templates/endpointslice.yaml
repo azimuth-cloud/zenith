@@ -1,20 +1,21 @@
-{{- range .Values.endpoints }}
+{{- range $index, $ep := .Values.endpoints }}
 ---
 apiVersion: discovery.k8s.io/v1
 kind: EndpointSlice
 metadata:
-  name: {{ printf "%s-%s" $.Release.Name .id }}
+  name: {{ printf "%s-%d" $.Release.Name $index }}
   labels:
     {{- include "zenith-service.labels" $ | nindent 4 }}
     kubernetes.io/service-name: {{ $.Release.Name }}
+    zenith.io/endpoint-id: {{ $ep.id }}
 addressType: IPv4
 ports:
   - name: dynamic
     protocol: TCP
-    port: {{ .port }}
+    port: {{ $ep.port }}
 endpoints:
   - addresses:
-      - {{ .address }}
+      - {{ $ep.address }}
     conditions:
       ready: true
 {{- end }}
