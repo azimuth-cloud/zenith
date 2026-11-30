@@ -9,7 +9,7 @@ members = [
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = { certifi = false }
+exclude-newer-package = { certifi = false , easykube = false}
 
 [dependency-groups]
 dev = [
