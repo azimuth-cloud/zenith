@@ -8,7 +8,7 @@ dependencies = [
     "configomatic[yaml]>=0.4.0",
     "easykube>=0.6.0",
     "easysemver>=0.2.0",
-    "httpx>=0.28.1",
+    "httpx>=0.29.0",
     "kube-custom-resource>=0.7.2",
     "pydantic<3",
     "pyhelm3>=0.5.8",
