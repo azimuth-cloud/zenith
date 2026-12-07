@@ -11,7 +11,7 @@ software and protocols.
 - [Proxying a service using the Zenith Client](#proxying-a-service-using-the-zenith-client)
   - [Container image](#container-image)
   - [Python installation](#python-installation)
-  - [Example: Proxing NGINX](#example-proxing-nginx)
+  - [Example: Proxying NGINX](#example-proxying-nginx)
 
 ## What is Zenith?
 
@@ -62,6 +62,10 @@ The reservation of domains and the delivery of tokens to clients are managed by 
 that will be different for each use case. For example, [Azimuth](https://github.com/azimuth-cloud/azimuth)
 is able to act as a broker for Zenith clients that are running on machines and clusters it creates.
 
+The token authorises the client to register its SSH key.
+For users signing in to a proxied service, see the [server authentication options](./docs/server.md#authentication).
+If you run Azimuth, the [Zenith application proxy guide](https://azimuth-config.readthedocs.io/en/stable/configuration/08-zenith/) covers the settings in your site inventory.
+
 The architecture of Zenith is described in more detail in [Zenith Architecture](./docs/architecture.md).
 
 ## Deploying a Zenith server
@@ -99,7 +103,8 @@ The Zenith client is made available on [GitHub Packages](https://github.com/feat
 as a multi-arch container image that is built for both AMD64 and ARM64:
 
 ```bash
-docker run --rm ghcr.io/azimuth-cloud/zenith-client:main zenith-client --help
+ZENITH_CLIENT_IMAGE=ghcr.io/azimuth-cloud/zenith-client:0.21.2
+docker run --rm "$ZENITH_CLIENT_IMAGE" zenith-client --help
 ```
 
 ### Python installation
@@ -108,16 +113,17 @@ The Zenith client can also be installed directly from GitHub using [pip](https:/
 
 ```bash
 # Install the Zenith client
-pip install git+https://github.com/azimuth-cloud/zenith.git#subdirectory=client
+pip install 'git+https://github.com/azimuth-cloud/zenith.git@0.21.2#subdirectory=client'
 # Show the Zenith client help
 zenith-client --help
 ```
 
-### Example: Proxing NGINX
+### Example: Proxying NGINX
 
 A service need only be bound locally in order to be proxied using Zenith - it only needs to
 be reachable by the Zenith client.
 
+Set `ZENITH_CLIENT_IMAGE` as shown [above](#container-image) so that `init` and `connect` use the same image.
 In this example, we start an NGINX container on an isolated Docker network and proxy it by
 deploying the Zenith client onto the same network.
 
@@ -170,7 +176,7 @@ zenith-ssh
 $ docker run \
     --rm \
     -v zenith-ssh:/home/zenith/.ssh \
-    ghcr.io/azimuth-cloud/zenith-client:latest \
+    "$ZENITH_CLIENT_IMAGE" \
     zenith-client init \
       --ssh-identity-path /home/zenith/.ssh/id_zenith \
       --registrar-url ${zenith_registrar_url} \
@@ -209,7 +215,7 @@ $ docker run \
     --restart unless-stopped \
     --network zenith-test \
     -v zenith-ssh:/home/zenith/.ssh \
-    ghcr.io/azimuth-cloud/zenith-client:latest \
+    "$ZENITH_CLIENT_IMAGE" \
     zenith-client connect \
       --ssh-identity-path /home/zenith/.ssh/id_zenith \
       --server-address ${zenith_sshd_address} \
@@ -249,3 +255,5 @@ The subdomain that is associated with the SSH key is verified, then the client a
 negotiate the tunnel configuration.
 
 The NGINX test page will now be available at `http[s]://[subdomain].[zenith_base_domain]`.
+
+To report a security issue, follow the [Azimuth security policy](https://github.com/azimuth-cloud/.github/blob/main/SECURITY.md).
