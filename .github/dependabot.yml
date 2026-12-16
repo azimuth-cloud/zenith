@@ -7,6 +7,7 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+      day: thursday
     # Update all actions in a single PR
     groups:
       github-actions:
@@ -25,6 +26,7 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+      day: thursday
     groups:
       pip-updates:
         patterns: ["*"]

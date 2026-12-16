@@ -6,6 +6,7 @@ __pycache__
 kubeconfig
 .pytest_cache
 .tox
+**/.stestr
 .coverage*
 .stestr
 coverage.xml
