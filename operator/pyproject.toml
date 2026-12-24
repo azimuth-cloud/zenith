@@ -11,7 +11,7 @@ dependencies = [
     "kopf>=1.44.6",
     "kube-custom-resource>=0.6.1",
     "pydantic<3",
-    "pyyaml>=6.0.3",
+    "pyyaml>=6.0.5",
 ]
 
 [build-system]
