@@ -12,6 +12,19 @@ from . import models as crds
 from .models import v1alpha1 as api
 
 
+def _lease_target(lease_name: str) -> tuple[str, str]:
+    """
+    Returns the (subdomain, endpoint ID) targeted by a lease name.
+
+    Subdomains can contain hyphens, while endpoint IDs do not, so split on the
+    last hyphen rather than the first.
+    """
+    subdomain, separator, endpoint_id = lease_name.rpartition("-")
+    if not separator or not subdomain or not endpoint_id:
+        raise ValueError(f"Invalid lease name: {lease_name!r}")
+    return subdomain, endpoint_id
+
+
 class StoreMetric(metrics.Metric):
     prefix = "zenith_service"
 
@@ -152,7 +165,7 @@ class Store(base.Store):
             async for lease in ekleases.list():
                 lease = api.Lease.model_validate(lease)
                 # Split the lease name into the subdomain and ID
-                subdomain, id = lease.metadata.name.split("-", maxsplit=1)  # noqa: A001
+                subdomain, endpoint_id = _lease_target(lease.metadata.name)
                 # Check if the lease has expired or needs reaping
                 reap_after_delta = datetime.timedelta(seconds=lease.spec.reap_after)
                 ttl_delta = datetime.timedelta(seconds=lease.spec.ttl)
@@ -164,14 +177,14 @@ class Store(base.Store):
                             [
                                 {
                                     "op": "remove",
-                                    "path": f"/spec/endpoints/{id}",
+                                    "path": f"/spec/endpoints/{endpoint_id}",
                                 },
                             ],
                         )
                     except ApiError as exc:
                         # If the endpoint is already gone, which is fine,
-                        # we will get a 422
-                        if exc.status_code != 422:
+                        # we will get a 404 or 422
+                        if exc.status_code not in (404, 422):
                             raise
                     await ekleases.delete(lease.metadata.name)
                 # If the lease has gone past it's TTL, mark the endpoint as critical
@@ -182,15 +195,15 @@ class Store(base.Store):
                             [
                                 {
                                     "op": "replace",
-                                    "path": f"/spec/endpoints/{id}/status",
+                                    "path": f"/spec/endpoints/{endpoint_id}/status",
                                     "value": api.EndpointStatus.CRITICAL.value,
                                 },
                             ],
                         )
                     except ApiError as exc:
                         # If the endpoint is not present, which is fine,
-                        # we will get a 422
-                        if exc.status_code != 422:
+                        # we will get a 404 or 422
+                        if exc.status_code not in (404, 422):
                             raise
             # Wait for the configured duration
             await asyncio.sleep(self.config.crd_endpoint_check_interval)
