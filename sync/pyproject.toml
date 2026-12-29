@@ -12,7 +12,7 @@ dependencies = [
     "kube-custom-resource>=0.7.2",
     "pydantic<3",
     "pyhelm3>=0.5.8",
-    "pyyaml>=6.0.3",
+    "pyyaml>=6.0.5",
 ]
 
 [project.scripts]
