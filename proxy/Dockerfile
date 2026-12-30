@@ -1,4 +1,4 @@
-ARG GOMPLATE_VERSION=v5.3.1
+ARG GOMPLATE_VERSION=v5.3.3
 
 
 # Use a named build stage for gomplate
